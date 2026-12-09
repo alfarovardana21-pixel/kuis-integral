@@ -200,3 +200,37 @@ tbody tr:first-child td:first-child { color: #fbbf24; font-weight: bold; }
   border: 1px dashed var(--surface-light);
 }
 .preview-box small { color: var(--muted); display: block; margin-bottom: 0.4rem; }
+/* Toolbar Simbol Matematika */
+.math-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  background: var(--bg);
+  padding: 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--surface-light);
+  margin-bottom: 1rem;
+}
+
+.tool-btn {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--surface-light);
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.tool-btn:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.tool-btn.accent {
+  border-color: var(--primary);
+  color: #a5b4fc;
+}
