@@ -144,18 +144,31 @@
         <h2>Tambah Soal Integral</h2>
         <button id="btnCloseAdmin" class="btn-ghost">✕</button>
       </div>
-      <p class="subtitle">Gunakan tanda <code>$...$</code> untuk rumus inline atau <code>$$...$$</code> untuk rumus blok.</p>
+      <p class="subtitle">Klik kolom input yang diinginkan, lalu tekan tombol simbol di bawah untuk menyisipkan notasi matematika.</p>
+
+      <!-- TOOLBAR SIMBOL CEPAT -->
+      <div class="math-toolbar" id="mathToolbar">
+        <button type="button" class="tool-btn accent" data-wrap="$" title="Bungkus bagian rumus dengan tanda $">$...$ Rumus</button>
+        <button type="button" class="tool-btn" data-latex="\int  \,dx" data-offset="5" title="Integral Tak Tentu">∫ dx</button>
+        <button type="button" class="tool-btn" data-latex="\int_{}^{}  \,dx" data-offset="6" title="Integral Tentu">∫ₐᵇ dx</button>
+        <button type="button" class="tool-btn" data-latex="\frac{}{}" data-offset="6" title="Pecahan">a/b</button>
+        <button type="button" class="tool-btn" data-latex="^{}" data-offset="2" title="Pangkat">xⁿ</button>
+        <button type="button" class="tool-btn" data-latex="\sqrt{}" data-offset="6" title="Akar Kuadrat">√x</button>
+        <button type="button" class="tool-btn" data-latex="\sin " data-offset="5">sin</button>
+        <button type="button" class="tool-btn" data-latex="\cos " data-offset="5">cos</button>
+        <button type="button" class="tool-btn" data-latex=" + C" data-offset="4">+ C</button>
+      </div>
 
       <form id="formAddQuestion">
         <div class="form-group">
-          <label>Pertanyaan (LaTeX)</label>
-          <textarea id="inPertanyaan" rows="2" placeholder="Contoh: Tentukan $$\int 4x^3\,dx$$" required></textarea>
+          <label>Pertanyaan</label>
+          <textarea id="inPertanyaan" class="math-input" rows="2" placeholder="Contoh: Tentukan hasil dari $\int 4x^3 \,dx$" required></textarea>
         </div>
         <div class="grid-2">
-          <div class="form-group"><label>Opsi A</label><input type="text" id="inA" placeholder="$x^4 + C$" required /></div>
-          <div class="form-group"><label>Opsi B</label><input type="text" id="inB" placeholder="$4x^4 + C$" required /></div>
-          <div class="form-group"><label>Opsi C</label><input type="text" id="inC" placeholder="$12x^2 + C$" required /></div>
-          <div class="form-group"><label>Opsi D</label><input type="text" id="inD" placeholder="$x^3 + C$" required /></div>
+          <div class="form-group"><label>Opsi A</label><input type="text" id="inA" class="math-input" placeholder="$x^4 + C$" required /></div>
+          <div class="form-group"><label>Opsi B</label><input type="text" id="inB" class="math-input" placeholder="$4x^4 + C$" required /></div>
+          <div class="form-group"><label>Opsi C</label><input type="text" id="inC" class="math-input" placeholder="$12x^2 + C$" required /></div>
+          <div class="form-group"><label>Opsi D</label><input type="text" id="inD" class="math-input" placeholder="$x^3 + C$" required /></div>
         </div>
         <div class="form-group">
           <label>Kunci Jawaban</label>
@@ -168,11 +181,11 @@
         </div>
         <div class="form-group">
           <label>Pembahasan Langkah demi Langkah</label>
-          <textarea id="inPembahasan" rows="2" placeholder="Contoh: $\int 4x^3\,dx = \frac{4}{4}x^4 + C = x^4 + C$" required></textarea>
+          <textarea id="inPembahasan" class="math-input" rows="2" placeholder="Contoh: $\int 4x^3\,dx = \frac{4}{4}x^4 + C = x^4 + C$" required></textarea>
         </div>
 
         <div class="preview-box">
-          <small>Preview Tampilan Rumus Pertanyaan:</small>
+          <small>Preview Tampilan Pertanyaan & Opsi:</small>
           <div id="latexPreview" class="math-content">-</div>
         </div>
 
