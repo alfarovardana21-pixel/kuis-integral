@@ -243,12 +243,79 @@ document.getElementById('btnRestart').addEventListener('click', () => {
   document.getElementById('viewLobby').classList.remove('hidden');
 });
 
+// ==========================================
+// MODAL ADMIN & TOOLBAR SIMBOL MATEMATIKA
+// ==========================================
 const modalAdmin = document.getElementById('modalAdmin');
+let activeMathField = document.getElementById('inPertanyaan');
+
+// Lacak kolom input matematika mana yang terakhir diklik pengguna
+document.querySelectorAll('.math-input').forEach((field) => {
+  field.addEventListener('focus', () => {
+    activeMathField = field;
+  });
+  field.addEventListener('input', updateAdminPreview);
+});
+
+// Event tombol simbol cepat
+document.querySelectorAll('.tool-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (!activeMathField) activeMathField = document.getElementById('inPertanyaan');
+
+    const start = activeMathField.selectionStart ?? activeMathField.value.length;
+    const end = activeMathField.selectionEnd ?? activeMathField.value.length;
+    const currentVal = activeMathField.value;
+    const selectedText = currentVal.substring(start, end);
+
+    let insertText = '';
+    let newCursorPos = start;
+
+    if (btn.dataset.wrap) {
+      const w = btn.dataset.wrap;
+      insertText = `${w}${selectedText}${w}`;
+      newCursorPos = selectedText ? start + insertText.length : start + w.length;
+    } else {
+      insertText = btn.dataset.latex || '';
+      const offset = parseInt(btn.dataset.offset || insertText.length, 10);
+      newCursorPos = start + offset;
+    }
+
+    activeMathField.value = currentVal.slice(0, start) + insertText + currentVal.slice(end);
+    activeMathField.focus();
+    activeMathField.setSelectionRange(newCursorPos, newCursorPos);
+    updateAdminPreview();
+  });
+});
+
+function updateAdminPreview() {
+  const preview = document.getElementById('latexPreview');
+  const q = document.getElementById('inPertanyaan').value.trim();
+  const a = document.getElementById('inA').value.trim();
+  const b = document.getElementById('inB').value.trim();
+  const c = document.getElementById('inC').value.trim();
+  const d = document.getElementById('inD').value.trim();
+
+  if (!q && !a && !b && !c && !d) {
+    preview.textContent = '-';
+    return;
+  }
+
+  let html = `<div>${q || '<em>(Pertanyaan kosong)</em>'}</div>`;
+  if (a || b || c || d) {
+    html += `<div style="margin-top:0.5rem; font-size:0.9rem; color:#94a3b8;">
+      A: ${a || '-'} &nbsp;|&nbsp; B: ${b || '-'} &nbsp;|&nbsp; C: ${c || '-'} &nbsp;|&nbsp; D: ${d || '-'}
+    </div>`;
+  }
+  preview.innerHTML = html;
+  renderMath(preview);
+}
 
 document.getElementById('btnOpenAdmin').addEventListener('click', () => {
   const pin = prompt('Masukkan PIN Admin untuk menambah soal:');
   if (pin === ADMIN_PIN) {
     modalAdmin.classList.remove('hidden');
+    activeMathField = document.getElementById('inPertanyaan');
+    activeMathField.focus();
   } else if (pin !== null) {
     alert('PIN salah!');
   }
@@ -256,12 +323,6 @@ document.getElementById('btnOpenAdmin').addEventListener('click', () => {
 
 document.getElementById('btnCloseAdmin').addEventListener('click', () => {
   modalAdmin.classList.add('hidden');
-});
-
-document.getElementById('inPertanyaan').addEventListener('input', (e) => {
-  const preview = document.getElementById('latexPreview');
-  preview.innerHTML = e.target.value || '-';
-  renderMath(preview);
 });
 
 document.getElementById('formAddQuestion').addEventListener('submit', async (e) => {
