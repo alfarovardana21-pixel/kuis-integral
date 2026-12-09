@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathArena: Kuis Integral</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">∫ dx</span>
+      <h1>MathArena: Integral</h1>
+    </div>
+    <button id="btnOpenAdmin" class="btn-ghost">+ Tambah Soal</button>
+  </header>
+
+  <main class="container">
+    <!-- LOBBY & LIVE LEADERBOARD -->
+    <section id="viewLobby" class="grid-lobby">
+      <div class="card">
+        <h2>Mulai Tantangan Integral</h2>
+        <p class="subtitle">Jawab soal dengan cepat dan tepat untuk meraih poin tertinggi di papan peringkat.</p>
+        <form id="formStart">
+          <div class="form-group">
+            <label for="inputNama">Nama Lengkap / Panggilan</label>
+            <input type="text" id="inputNama" placeholder="Contoh: Alfaro" required maxlength="30" />
+          </div>
+          <div class="form-group">
+            <label for="inputKelas">Kelas</label>
+            <input type="text" id="inputKelas" placeholder="Contoh: XII TKJ 1" required maxlength="20" />
+          </div>
+          <button type="submit" class="btn-primary w-full" id="btnStart" disabled>Memuat Bank Soal...</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>🏆 Live Leaderboard</h2>
+          <span class="live-dot">LIVE</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nama</th>
+                <th>Kelas</th>
+                <th>Skor</th>
+                <th>Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="lobbyLeaderboardBody">
+              <tr><td colspan="5" class="text-center">Memuat peringkat...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARENA KUIS -->
+    <section id="viewQuiz" class="hidden">
+      <div class="quiz-hud">
+        <div class="hud-item">Soal <strong id="hudProgress">1/5</strong></div>
+        <div class="hud-item timer-box">⏱ <strong id="hudTimer">60</strong>d</div>
+        <div class="hud-item">Skor: <strong id="hudScore">0</strong></div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+
+      <div class="card question-card">
+        <div id="questionText" class="math-content question-body"></div>
+
+        <div class="options-grid" id="optionsContainer">
+          <button class="option-btn opt-a" data-opt="A"><span class="opt-label">A</span><span class="opt-text" id="textOptA"></span></button>
+          <button class="option-btn opt-b" data-opt="B"><span class="opt-label">B</span><span class="opt-text" id="textOptB"></span></button>
+          <button class="option-btn opt-c" data-opt="C"><span class="opt-label">C</span><span class="opt-text" id="textOptC"></span></button>
+          <button class="option-btn opt-d" data-opt="D"><span class="opt-label">D</span><span class="opt-text" id="textOptD"></span></button>
+        </div>
+
+        <div id="feedbackBox" class="feedback-box hidden">
+          <h3 id="feedbackTitle"></h3>
+          <p id="feedbackExplanation" class="math-content"></p>
+          <button id="btnNext" class="btn-primary">Soal Berikutnya →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HASIL AKHIR -->
+    <section id="viewResult" class="hidden">
+      <div class="card result-card">
+        <h2>Kuis Selesai!</h2>
+        <p class="subtitle" id="resultPlayerInfo"></p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span>Total Skor</span>
+            <strong id="resScore">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Jawaban Benar</span>
+            <strong id="resCorrect">0/0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Total Waktu</span>
+            <strong id="resTime">0d</strong>
+          </div>
+        </div>
+
+        <div class="card-header" style="margin-top: 1.5rem;">
+          <h3>🏆 Peringkat Teratas</h3>
+          <span class="live-dot">LIVE</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nama</th>
+                <th>Kelas</th>
+                <th>Skor</th>
+                <th>Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="resultLeaderboardBody"></tbody>
+          </table>
+        </div>
+
+        <button id="btnRestart" class="btn-primary w-full" style="margin-top: 1.5rem;">Main Lagi / Kembali ke Awal</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL ADMIN TAMBAH SOAL -->
+  <div id="modalAdmin" class="modal hidden">
+    <div class="modal-content card">
+      <div class="card-header">
+        <h2>Tambah Soal Integral</h2>
+        <button id="btnCloseAdmin" class="btn-ghost">✕</button>
+      </div>
+      <p class="subtitle">Gunakan tanda <code>$...$</code> untuk rumus inline atau <code>$$...$$</code> untuk rumus blok.</p>
+
+      <form id="formAddQuestion">
+        <div class="form-group">
+          <label>Pertanyaan (LaTeX)</label>
+          <textarea id="inPertanyaan" rows="2" placeholder="Contoh: Tentukan $$\int 4x^3\,dx$$" required></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="form-group"><label>Opsi A</label><input type="text" id="inA" placeholder="$x^4 + C$" required /></div>
+          <div class="form-group"><label>Opsi B</label><input type="text" id="inB" placeholder="$4x^4 + C$" required /></div>
+          <div class="form-group"><label>Opsi C</label><input type="text" id="inC" placeholder="$12x^2 + C$" required /></div>
+          <div class="form-group"><label>Opsi D</label><input type="text" id="inD" placeholder="$x^3 + C$" required /></div>
+        </div>
+        <div class="form-group">
+          <label>Kunci Jawaban</label>
+          <select id="inKunci">
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Pembahasan Langkah demi Langkah</label>
+          <textarea id="inPembahasan" rows="2" placeholder="Contoh: $\int 4x^3\,dx = \frac{4}{4}x^4 + C = x^4 + C$" required></textarea>
+        </div>
+
+        <div class="preview-box">
+          <small>Preview Tampilan Rumus Pertanyaan:</small>
+          <div id="latexPreview" class="math-content">-</div>
+        </div>
+
+        <button type="submit" class="btn-primary w-full" style="margin-top: 1rem;">Simpan ke Database</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
